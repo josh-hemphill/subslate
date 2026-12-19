@@ -52,7 +52,7 @@ try {
 					module,
 					'--moduleResolution',
 					resolution,
-					'types.mts',
+					'placeholder-types.mts',
 				],
 				options,
 			);

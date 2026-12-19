@@ -10,9 +10,6 @@ Subslate is a zero-dependency ES module for Node.js and modern browsers.
 
 ## Install
 
-Use `npm install subslate@beta` to try the prerelease. For stable 2.x
-releases, use the following command.
-
 ```sh
 npm install subslate@2
 ```
@@ -24,8 +21,7 @@ import { subslate } from 'subslate';
 Subslate 2 requires Node.js 22.13 or newer. The package also exports
 `subslate` as its default export.
 
-After the 2.0 release on JSR, install the same API from
-`@josh-hemphill/subslate`.
+On JSR, install the same API from `@josh-hemphill/subslate`.
 
 ```sh
 pnpm add jsr:@josh-hemphill/subslate@2
@@ -62,6 +58,41 @@ const context = { A: 'hi', x: { y: [{ z: ', hello' }] } };
 
 subslate(template, context); // 'hi world, hello'
 ```
+
+### TypeScript placeholder inference (2.1)
+
+Use `TemplateContext` with `satisfies` to catch missing or misspelled keys in
+an object literal. `PlaceholderKeys` gives you the names as a union.
+
+```ts
+import { subslate } from 'subslate';
+import type { PlaceholderKeys, TemplateContext } from 'subslate';
+
+const message = 'Hello ${name}, you have ${ count } messages, ${name}.';
+type Key = PlaceholderKeys<typeof message>; // 'name' | 'count'
+
+const values = { name: 'Ada', count: 3 } satisfies TemplateContext<typeof message>;
+subslate(message, values); // 'Hello Ada, you have 3 messages, Ada.'
+```
+
+These types are optional. Calling `subslate` directly still accepts missing
+keys and dynamic strings. Keep the template as a literal to infer keys.
+Values can have any type. Repeated names need only one value.
+TypeScript can count inherited properties such as `toString` as present.
+At runtime, supply each value as an own enumerable property, for example
+`{ toString: 'Ada' }` for `${toString}`.
+
+Inference covers up to 32 default placeholders. Each name can contain ASCII
+letters, digits, `_`, `$` and `-`. Surrounding spaces, tabs and line breaks
+are ignored and count toward the 64-character limit between delimiters.
+For plain text, the key union is `never` and the context is open.
+
+A dynamic string or any unsupported placeholder, including an empty name,
+a dotted path or brackets, widens the whole result to `string` keys and an
+open context. This also applies when either limit is exceeded. For custom
+delimiters or a custom length limit, pass the options type as the second
+argument, as in `TemplateContext<typeof message, typeof options>`, to use
+the open context.
 
 ### Options
 

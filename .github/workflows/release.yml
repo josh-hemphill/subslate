@@ -12,13 +12,14 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   npm:
-    needs: verify
+    needs: [verify, jsr]
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .node-version
@@ -33,6 +34,10 @@ jobs:
         env:
           TARBALL: ${{ steps.release.outputs.tarball }}
           DIST_TAG: ${{ steps.release.outputs.dist-tag }}
+
+      - run: node scripts/check-release.mjs npm artifacts/subslate-*.tgz --published
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/smoke.mjs artifacts/subslate-*.tgz --published
 
   jsr:
     needs: verify
@@ -49,14 +54,20 @@ jobs:
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: '2.9.6'
-      - id: release
-        run: node scripts/check-release.mjs jsr
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: npm-tarball
+          path: artifacts
+      - run: node scripts/check-release.mjs npm artifacts/subslate-*.tgz
       - run: pnpm stage:jsr "$RUNNER_TEMP/subslate-jsr"
+      - id: release
+        run: node scripts/check-release.mjs jsr "$RUNNER_TEMP/subslate-jsr"
       - run: deno publish --dry-run
         working-directory: ${{ runner.temp }}/subslate-jsr
       - if: steps.release.outputs.published == 'false'
         run: deno publish
         working-directory: ${{ runner.temp }}/subslate-jsr
+      - run: node scripts/check-release.mjs jsr "$RUNNER_TEMP/subslate-jsr" --published
       - run: pnpm install --frozen-lockfile
       - name: Verify published JSR installs
         run: node scripts/smoke-jsr.mjs "$VERSION"

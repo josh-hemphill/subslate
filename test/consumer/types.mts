@@ -11,3 +11,18 @@ export const symmetric: string = subslate('|a|', { a: 'A' }, { startStopPairs: '
 export const normalized = getDefaultOptions({ startStopPairs: pair });
 export const escapes: string[] = createEscapes('.', { html: true });
 export const periods: string[] = getSeparators(false).per;
+
+declare const dynamicTemplate: string;
+export const dynamic: string = subslate(dynamicTemplate, {});
+export const missing: string = subslate('${missing}', {});
+const readmeOptions = {
+	startStopPairs: ['|', ['<%', '%>']],
+	allowUnquotedProps: true,
+	allowRootBracket: true,
+	sanitizer: ({ isEmpty, value }) => (isEmpty ? '' : String(value)),
+} as const satisfies Partial<Options>;
+export const example: string = subslate(
+	'|user.name| <% [user].name %>',
+	{ user: { name: 'Ada' } },
+	readmeOptions,
+);

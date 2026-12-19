@@ -24,3 +24,39 @@ assert.deepEqual((await readdir(new URL('dist/', packageRoot))).sort(), [
 	'subslate.js',
 	'subslate.js.map',
 ]);
+
+assert.equal(manifest.name, 'subslate');
+assert.equal(manifest.version, process.argv[2]);
+for (const key of ['main', 'module', 'browser'])
+	assert.equal(manifest[key], manifest.exports['.'].default);
+assert.equal(manifest.types, manifest.exports['.'].types);
+assert.equal(manifest.unpkg, './dist/subslate.js');
+assert.deepEqual((await readdir(packageRoot)).sort(), [
+	'CHANGELOG.md',
+	'LICENSE',
+	'README.md',
+	'SECURITY.md',
+	'dist',
+	'package.json',
+]);
+assert.equal(
+	(await import('node:module')).createRequire(import.meta.url)('subslate').subslate,
+	subslate,
+);
+assert.equal(
+	subslate('${A} world${x["y"].0.z}', { A: 'hi', x: { y: [{ z: ', hello' }] } }),
+	'hi world, hello',
+);
+assert.equal(
+	subslate(
+		'|user.name| <% [user].name %>',
+		{ user: { name: 'Ada' } },
+		{
+			startStopPairs: ['|', ['<%', '%>']],
+			allowUnquotedProps: true,
+			allowRootBracket: true,
+			sanitizer: ({ isEmpty, value }) => (isEmpty ? '' : String(value)),
+		},
+	),
+	'Ada Ada',
+);

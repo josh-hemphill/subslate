@@ -1,0 +1,3 @@
+# Remove when micromark-extension-math accepts the patched KaTeX line.
+overrides:
+  'micromark-extension-math>katex': 0.18.2

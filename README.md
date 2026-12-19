@@ -1,12 +1,20 @@
 # Subslate
 
+[![CI](https://github.com/josh-hemphill/subslate/actions/workflows/ci.yml/badge.svg?branch=latest)](https://github.com/josh-hemphill/subslate/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/subslate)](https://www.npmjs.com/package/subslate)
+[![JSR version](https://jsr.io/badges/@josh-hemphill/subslate)](https://jsr.io/@josh-hemphill/subslate)
+[![Monthly npm downloads](https://img.shields.io/npm/dm/subslate)](https://www.npmjs.com/package/subslate?activeTab=versions)
+
 Replace placeholders in a template string with values from objects and arrays.
 Subslate is a zero-dependency ES module for Node.js and modern browsers.
 
 ## Install
 
+Use `npm install subslate@beta` to try the prerelease. For stable 2.x
+releases, use the following command.
+
 ```sh
-npm install subslate
+npm install subslate@2
 ```
 
 ```js
@@ -16,11 +24,11 @@ import { subslate } from 'subslate';
 Subslate 2 requires Node.js 22.13 or newer. The package also exports
 `subslate` as its default export.
 
-When the JSR release is available, you can install the same API from
+After the 2.0 release on JSR, install the same API from
 `@josh-hemphill/subslate`.
 
 ```sh
-pnpm add jsr:@josh-hemphill/subslate
+pnpm add jsr:@josh-hemphill/subslate@2
 ```
 
 ```js
@@ -49,7 +57,7 @@ object and array paths.
 ```js
 import { subslate } from 'subslate';
 
-const template = '${A} world ${x["y"].0.z}';
+const template = '${A} world${x["y"].0.z}';
 const context = { A: 'hi', x: { y: [{ z: ', hello' }] } };
 
 subslate(template, context); // 'hi world, hello'
@@ -94,7 +102,8 @@ appropriate for the output context when interpolating untrusted values.
 
 Use a static ESM import or `import('subslate')` when migrating from the 1.x
 CommonJS bundle. Node's own `require(esm)` support is also available to
-CommonJS callers on Node versions that provide it.
+CommonJS callers. Use `const { subslate } = require("subslate")` on Node.js
+22.13 or newer.
 
 The old polyfill builds have been retired. For modern browsers, use
 `dist/subslate.esm.js` in place of `dist/subslate.poly.esm.js`, or use

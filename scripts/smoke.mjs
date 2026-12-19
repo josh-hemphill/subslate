@@ -1,3 +1,4 @@
+import { installConsumer } from './release-guards.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
@@ -18,17 +19,19 @@ const fixture = await mkdtemp(join(tmpdir(), 'subslate-consumer-'));
 try {
 	await cp(new URL('../test/consumer/', import.meta.url), fixture, { recursive: true });
 	const options = { cwd: fixture, stdio: 'inherit' };
-	execFileSync(
-		'npm',
-		[
-			'install',
-			...(live ? [] : ['--offline', '--no-package-lock']),
-			'--ignore-scripts',
-			'--no-audit',
-			'--no-fund',
-			live ? 'subslate@' + version : resolve(tarball),
-		],
-		options,
+	await installConsumer(live, () =>
+		execFileSync(
+			'npm',
+			[
+				'install',
+				...(live ? ['--prefer-online'] : ['--offline', '--no-package-lock']),
+				'--ignore-scripts',
+				'--no-audit',
+				'--no-fund',
+				live ? 'subslate@' + version : resolve(tarball),
+			],
+			live ? { cwd: fixture, stdio: ['ignore', 'inherit', 'pipe'] } : options,
+		),
 	);
 	execFileSync(process.execPath, ['node.mjs', version], options);
 	console.log(`Node ${process.version} consumed the packed ESM package.`);

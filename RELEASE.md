@@ -11,11 +11,9 @@ authorize a tag, a failed-job rerun or publication.
    for @josh-hemphill/subslate both point at josh-hemphill/subslate.
    Confirm release.yml and any environment restrictions match. Use hosted
    Actions with OIDC. Restrict v* tag creation to maintainers.
-2. The npm beta already exists. After explicit approval, recover JSR beta.0
-   using only the failed JSR job of run 45109645364 at 70ae977. First check
-   JSR is still empty and dry-run the original staged sources. If the job has
-   expired or code needs changes, prepare a separately reviewed beta.1 with
-   matching manifests and tag. Never reassign a tag or overwrite a version.
+2. Both registries now have 2.0.0-beta.0 from commit 70ae977. The JSR
+   recovery succeeded in [run 45109645364](https://github.com/josh-hemphill/subslate/actions/runs/45109645364).
+   Never reassign a tag or overwrite a version.
 3. Verify each beta registry against its approved files and run clean consumer
    checks. Confirm npm latest remains 1.0.0 and beta selects the tested beta.
    Stop on any missing evidence. Use a checkout matching that version.
@@ -50,7 +48,9 @@ GITHUB_REF_NAME=v2.0.0 node scripts/check-release.mjs jsr "$stage/jsr"
 ## Recovery and completion
 
 The workflow checks npm collisions before JSR and requires JSR verification
-before npm. If registry metadata is delayed, wait for propagation and inspect
+before npm. Post-publish checks try up to four times, five seconds apart,
+for missing or stale registry metadata. Content mismatches fail immediately.
+The checks never retry publishing. If metadata is still delayed, inspect
 both registries before approving a retry of only failed jobs. Existing versions
 must match the original npm SHA-512 and JSR file hashes. Preserve the CI tarball.
 Stop on differences or an unexpected dist-tag. Repair a broken immutable release

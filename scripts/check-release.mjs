@@ -7,8 +7,8 @@ import {
 	releaseTag,
 	sourceManifest,
 	registryState,
-	lookup,
-	verifyProvenance,
+	afterPublish,
+	checkNpmMetadata,
 } from './release-guards.mjs';
 
 const [registry, artifact, mode, ...extra] = process.argv.slice(2);
@@ -35,32 +35,27 @@ if (registry === 'npm') {
 			.update(await readFile(archive))
 			.digest('base64');
 	const base = 'https://registry.npmjs.org/' + npm.name;
-	output.published = await registryState(
-		base + '/' + version,
-		integrity,
-		(data) => data.dist.integrity,
-		required,
-	);
-	if (output.published) {
-		const tags = await lookup(base);
-		assert.equal(tags['dist-tags'][tag], version, 'Check npm dist-tag before proceeding');
-		assert.ok(tags.versions[version].dist.attestations?.provenance, 'Missing npm provenance');
-		verifyProvenance(
-			await lookup('https://registry.npmjs.org/-/npm/v1/attestations/subslate@' + version),
-			version,
-			process.env.GITHUB_SHA,
+	output.published = await afterPublish(required, async () => {
+		const published = await registryState(
+			base + '/' + version,
 			integrity,
+			(data) => data.dist.integrity,
+			required,
 		);
-	}
+		if (published) await checkNpmMetadata(base, tag, version, process.env.GITHUB_SHA, integrity);
+		return published;
+	});
 	output.tarball = archive;
 	output['dist-tag'] = tag;
 } else if (registry === 'jsr') {
 	const expected = await sourceManifest(resolve(artifact));
-	output.published = await registryState(
-		'https://jsr.io/' + jsr.name + '/' + version + '_meta.json',
-		expected,
-		(data) => data.manifest,
-		required,
+	output.published = await afterPublish(required, () =>
+		registryState(
+			'https://jsr.io/' + jsr.name + '/' + version + '_meta.json',
+			expected,
+			(data) => data.manifest,
+			required,
+		),
 	);
 } else throw new Error('Expected npm or jsr');
 if (process.env.GITHUB_OUTPUT)

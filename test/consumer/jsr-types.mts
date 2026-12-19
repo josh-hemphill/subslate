@@ -1,6 +1,13 @@
 import format, { subslate } from '@josh-hemphill/subslate';
 import type { Options, Sanitizer } from '@josh-hemphill/subslate';
 
+export {
+	subslate,
+	type Options,
+	type PlaceholderKeys,
+	type TemplateContext,
+} from '@josh-hemphill/subslate';
+
 const sanitizer: Sanitizer = ({ value }) => String(value);
 const options: Partial<Options> = { startStopPairs: '||', sanitizer };
 

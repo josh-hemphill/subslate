@@ -1,6 +1,8 @@
 import format, { createEscapes, getDefaultOptions, getSeparators, subslate } from 'subslate';
 import type { Options, Sanitizer, StartStopPair, StartStopPairs } from 'subslate';
 
+export { subslate, type Options, type PlaceholderKeys, type TemplateContext } from 'subslate';
+
 const sanitizer: Sanitizer = ({ value, at }) => (at === undefined ? String(value) : '');
 const pair = ['${', '}'] as const satisfies StartStopPair;
 const mixed = ['|', pair] as const satisfies StartStopPairs;

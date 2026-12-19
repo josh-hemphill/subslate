@@ -6,8 +6,10 @@ export { createEscapes, default, getDefaultOptions, getSeparators, subslate } fr
 export type {
 	EscapeTypeFlags,
 	Options,
+	PlaceholderKeys,
 	Sanitizer,
 	SanitizerOptions,
 	StartStopPair,
 	StartStopPairs,
+	TemplateContext,
 } from './lib/typing.ts';

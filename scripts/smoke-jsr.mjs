@@ -24,6 +24,10 @@ for (const [manager, source] of [
 			new URL('../test/consumer/jsr-types.mts', import.meta.url),
 			join(fixture, 'types.mts'),
 		);
+		await copyFile(
+			new URL('../test/consumer/placeholder-types.mts', import.meta.url),
+			join(fixture, 'placeholder-types.mts'),
+		);
 		const options = { cwd: fixture, stdio: 'inherit' };
 		for (let attempt = 1; ; attempt++) {
 			try {
@@ -37,7 +41,7 @@ for (const [manager, source] of [
 		execFileSync(process.execPath, ['test.mjs'], options);
 		execFileSync(
 			process.execPath,
-			[tsc, '--strict', '--noEmit', '--module', 'NodeNext', 'types.mts'],
+			[tsc, '--strict', '--noEmit', '--module', 'NodeNext', 'placeholder-types.mts'],
 			options,
 		);
 	} finally {

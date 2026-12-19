@@ -1,3 +1,10 @@
+# 2.1.0
+
+Added opt-in TypeScript helpers for simple literal templates. `PlaceholderKeys`
+extracts a union of names and `TemplateContext` checks that each key is present.
+Dynamic templates and complex paths keep an open context. The runtime and
+existing function signatures are unchanged.
+
 # 2.0.0
 
 Subslate 2 ships ESM, TypeScript declarations and a classic browser script.

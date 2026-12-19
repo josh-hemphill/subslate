@@ -7,11 +7,13 @@ import { tmpdir } from 'node:os';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 const [tarball, mode] = process.argv.slice(2);
-if (!tarball || (mode !== undefined && mode !== '--node-only')) {
-	throw new Error('Usage: node scripts/smoke.mjs <npm tarball> [--node-only]');
+if (!tarball || (mode !== undefined && mode !== '--node-only' && mode !== '--published')) {
+	throw new Error('Usage: node scripts/smoke.mjs <npm tarball> [--node-only|--published]');
 }
 
+const live = mode === '--published';
 const fixture = await mkdtemp(join(tmpdir(), 'subslate-consumer-'));
 try {
 	await cp(new URL('../test/consumer/', import.meta.url), fixture, { recursive: true });
@@ -20,16 +22,15 @@ try {
 		'npm',
 		[
 			'install',
-			'--offline',
+			...(live ? [] : ['--offline', '--no-package-lock']),
 			'--ignore-scripts',
 			'--no-audit',
 			'--no-fund',
-			'--no-package-lock',
-			resolve(tarball),
+			live ? 'subslate@' + version : resolve(tarball),
 		],
 		options,
 	);
-	execFileSync(process.execPath, ['node.mjs'], options);
+	execFileSync(process.execPath, ['node.mjs', version], options);
 	console.log(`Node ${process.version} consumed the packed ESM package.`);
 
 	if (mode !== '--node-only') {
@@ -53,7 +54,8 @@ try {
 				options,
 			);
 		}
-		await checkBrowser(fixture);
+		if (live) execFileSync('npm', ['audit', 'signatures'], options);
+		else await checkBrowser(fixture);
 	}
 } finally {
 	await rm(fixture, { recursive: true, force: true });

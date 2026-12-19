@@ -1,8 +1,15 @@
+# 2.0.0
+
+Subslate 2 ships ESM, TypeScript declarations and a classic browser script.
+Node.js 22.13 or newer is required. See the migration guide below for
+CommonJS, polyfill and Deno changes. Dynamic strings, missing placeholders
+and partial paths retain their beta behavior.
+
 # 2.0.0-beta.0
 
 The first Subslate 2.0 beta ships an ESM package for Node.js and modern browsers
 with zero runtime dependencies. Install the prerelease with
-`npm install subslate@2.0.0-beta.0` once it is available on npm.
+`npm install subslate@2.0.0-beta.0`.
 
 ## Upgrade from 1.x
 

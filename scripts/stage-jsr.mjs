@@ -1,3 +1,4 @@
+import { sourceManifest } from './release-guards.mjs';
 import { copyFile, cp, mkdir, readFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 
@@ -19,3 +20,5 @@ await cp(new URL('../src/', import.meta.url), join(stage, 'src'), {
 	recursive: true,
 	filter: (source) => !source.endsWith('.test.ts') && basename(source) !== 'test-utils.ts',
 });
+
+await sourceManifest(stage);

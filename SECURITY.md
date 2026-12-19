@@ -5,7 +5,7 @@
 | Version | Supported          |
 | ------- | ------------------ |
 | 1.x     | :white_check_mark: |
-| @beta   | :white_check_mark: |
+| 2.x     | :white_check_mark: |
 | @latest | :white_check_mark: |
 | @alpha  | :x:                |
 | @beta   | :white_check_mark: |
